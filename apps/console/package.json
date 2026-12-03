@@ -1,0 +1,28 @@
+{
+  "name": "@firmproof/console",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "iot.idarti.com console: IoT discovery, device rankings and vulnerability disclosure (FirmProof, Secure IoT Ledger)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/eb-garamond": "^5.2.7",
+    "@fontsource/share-tech-mono": "^5.2.7",
+    "@iconify/react": "^6.0.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.1",
+    "@vitejs/plugin-react": "^5.1.1",
+    "tailwindcss": "^4.1.14",
+    "typescript": "^5.9.3",
+    "vite": "7.3.7"
+  }
+}

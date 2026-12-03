@@ -1,0 +1,37 @@
+name = "idarti-iot-security"
+main = "src/index.js"
+account_id = "5820e1c478022a310f249840147d4e03"
+compatibility_date = "2025-10-08"
+workers_dev = false
+
+routes = [{ pattern = "idarti.com/api/iot/*", zone_name = "idarti.com" }]
+
+[vars]
+ENVIRONMENT = "production"
+
+[[kv_namespaces]]
+binding = "IOT_SCANS"
+id = "d179e3eb97964df3a3eb148838c9da34"
+
+[[kv_namespaces]]
+binding = "IOT_DISCLOSURES"
+id = "d80edeaa654f4d91b71652ec94056d21"
+
+[[kv_namespaces]]
+binding = "IOT_TRAFFIC"
+id = "15ef0dfca4d64dd0964055c7da7cecf3"
+
+[[d1_databases]]
+binding = "idarti_db"
+database_name = "idarti-db"
+database_id = "aee25bbf-4fa6-478f-b6c3-146af383a059"
+
+# Scheduled cron trigger for periodic updates
+# Runs daily at 3 AM UTC to fetch latest CVE data
+[triggers]
+crons = ["0 3 * * *"]
+
+# Analytics Engine disabled (requires paid plan)
+# [[analytics_engine_datasets]]
+# binding = "ANALYTICS_ENGINE"
+# dataset = "analytic_worker_events"

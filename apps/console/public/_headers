@@ -1,0 +1,12 @@
+# iot.idarti.com (FirmProof console). connect-src allows the idarti.com Workers the console
+# calls, the Iconify API (@iconify/react icons) and http: for the local network scanner, which
+# probes private addresses from the visitor's own browser.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://idarti.com https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com http:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

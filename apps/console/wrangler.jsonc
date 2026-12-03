@@ -1,0 +1,11 @@
+{
+  // Static site on Workers static assets with a Cloudflare custom domain (DNS and certificate are
+  // created on deploy). Deploy: npm run build && npx wrangler deploy
+  "name": "firmproof-console",
+  "compatibility_date": "2026-11-01",
+  "account_id": "5820e1c478022a310f249840147d4e03",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  "routes": [{ "pattern": "iot.idarti.com", "custom_domain": true }],
+  "workers_dev": false,
+  "observability": { "enabled": false }
+}

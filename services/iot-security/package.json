@@ -1,0 +1,15 @@
+{
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  },
+  "name": "idarti-iot-security",
+  "private": true,
+  "scripts": {
+    "deploy": "npx wrangler deploy"
+  },
+  "version": "1.0.0",
+  "overrides": {
+    "undici": "^7.30.3",
+    "ws": "^8.23.1"
+  }
+}

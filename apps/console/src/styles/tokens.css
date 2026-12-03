@@ -1,0 +1,45 @@
+/*
+ * Kyber Kraaft, somber register. The brand palette with the volume turned down: deeper blacks, burnished
+ * gold that does not glow, red kept for danger only. Use for data tools, maps, dossiers and anything
+ * people read for a long time. The full-glow brand (reference/colors_and_type.css) is for marketing heroes.
+ */
+:root {
+  /* darks */
+  --void: #050302;
+  --obsidian: #0a0603;
+  --mahogany: #150d06;
+  --walnut: #22150a;
+  --bark: #33240f;
+  /* gold, burnished not lit */
+  --bronze: #5a3a12;
+  --gold-dim: #7f5f25;
+  --gold: #a8823a;
+  --gold-lit: #c4a052;
+  --cream: #d8cfb6;
+  /* red, danger only */
+  --red: #6a1717;
+  --red-mid: #962323;
+  --red-lit: #bf3030;
+  /* text steps (solid, so canvas code can mix them) */
+  --fg-2: #a2957a;
+  --fg-3: #6f6450;
+  --border: rgba(168, 130, 58, 0.1);
+  --border-md: rgba(168, 130, 58, 0.2);
+  --border-lit: rgba(168, 130, 58, 0.38);
+  /* category colours, desaturated so none shouts louder than red */
+  --t-crime: #c43a32;
+  --t-convicted: #a8603f;
+  --t-alleged: #9479c9;
+  --t-case: #73669e;
+  --t-justice: #4b9a92;
+  --t-power: #c4a052;
+  --t-firm: #6f9a64;
+  --t-civil: #c9c0a6;
+  --t-foreign: #6f87a6;
+  /* depth without glow */
+  --shadow-card: 0 10px 34px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.55);
+  --glass: linear-gradient(180deg, rgba(21, 13, 6, 0.96), rgba(8, 5, 2, 0.98));
+  --font: "EB Garamond Variable", "EB Garamond", Georgia, serif;
+  --mono: "Share Tech Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}

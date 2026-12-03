@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Kyber Kraaft somber register for the moved IoT UI: the cool accent scales (blue, purple,
+   cyan, pink) become burnished gold, gray becomes warm neutrals, white becomes cream.
+   Red stays for danger; green, yellow and orange keep their status meaning. */
+@theme {
+  --color-white: #e8e0cc;
+
+  --color-gold-50: #f7f1e3;
+  --color-gold-100: #ede0c0;
+  --color-gold-200: #dcc58f;
+  --color-gold-300: #c4a052;
+  --color-gold-400: #b8944a;
+  --color-gold-500: #a8823a;
+  --color-gold-600: #8c6b2e;
+  --color-gold-700: #7f5f25;
+  --color-gold-800: #5a3a12;
+  --color-gold-900: #33240f;
+  --color-gold-950: #22150a;
+
+  --color-blue-50: #f7f1e3; --color-blue-100: #ede0c0; --color-blue-200: #dcc58f; --color-blue-300: #c4a052;
+  --color-blue-400: #b8944a; --color-blue-500: #a8823a; --color-blue-600: #8c6b2e; --color-blue-700: #7f5f25;
+  --color-blue-800: #5a3a12; --color-blue-900: #33240f; --color-blue-950: #22150a;
+
+  --color-purple-50: #f7f1e3; --color-purple-100: #ede0c0; --color-purple-200: #dcc58f; --color-purple-300: #c4a052;
+  --color-purple-400: #b8944a; --color-purple-500: #a8823a; --color-purple-600: #8c6b2e; --color-purple-700: #7f5f25;
+  --color-purple-800: #5a3a12; --color-purple-900: #33240f; --color-purple-950: #22150a;
+
+  --color-cyan-50: #f7f1e3; --color-cyan-100: #ede0c0; --color-cyan-200: #dcc58f; --color-cyan-300: #c4a052;
+  --color-cyan-400: #b8944a; --color-cyan-500: #a8823a; --color-cyan-600: #8c6b2e; --color-cyan-700: #7f5f25;
+  --color-cyan-800: #5a3a12; --color-cyan-900: #33240f; --color-cyan-950: #22150a;
+
+  --color-pink-50: #f7f1e3; --color-pink-100: #ede0c0; --color-pink-200: #dcc58f; --color-pink-300: #c4a052;
+  --color-pink-400: #b8944a; --color-pink-500: #a8823a; --color-pink-600: #8c6b2e; --color-pink-700: #7f5f25;
+  --color-pink-800: #5a3a12; --color-pink-900: #33240f; --color-pink-950: #22150a;
+
+  --color-gray-50: #f2eee6; --color-gray-100: #e4ddd0; --color-gray-200: #d8cfb6; --color-gray-300: #bdb197;
+  --color-gray-400: #a2957a; --color-gray-500: #85795f; --color-gray-600: #6f6450; --color-gray-700: #4a3f2c;
+  --color-gray-800: #33240f; --color-gray-900: #22150a; --color-gray-950: #150d06;
+
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+
+  --font-sans: 'EB Garamond', Georgia, serif;
+  --font-mono: 'Share Tech Mono', ui-monospace, monospace;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--void);
+  color: var(--cream);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--gold-lit); }
+
+.ld-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
+  background: var(--obsidian);
+  border-bottom: 1px solid var(--border-md);
+}
+.ld-brand {
+  display: flex;
+  flex-direction: column;
+  color: var(--gold-lit);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ld-brand small {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--fg-3);
+}
+.ld-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.ld-panel {
+  background: var(--glass);
+  border: 1px solid var(--border-md);
+  border-radius: 2px;
+  box-shadow: var(--shadow-card);
+  padding: 1.25rem;
+}
+
+/* No glows in the somber register, whatever the moved markup asks for. */
+[class*='shadow-'] { box-shadow: var(--shadow-card) !important; }
+[class*='backdrop-blur'] { backdrop-filter: none !important; }
+[class*='animate-pulse'] { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
