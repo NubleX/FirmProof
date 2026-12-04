@@ -4,6 +4,12 @@
   "private": true,
   "type": "module",
   "description": "FirmProof security score v0.1: pure, versioned, reproducible. ID ArtCraft.",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "test": "bun test" }
+  "license": "Apache-2.0",
+  "author": "ID ArtCraft (https://idarti.com)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  }
 }

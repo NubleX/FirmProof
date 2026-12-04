@@ -1,0 +1,7 @@
+FirmProof
+Copyright 2026 Igor Dunaev, ID ArtCraft (https://idarti.com)
+
+This product includes data from the National Vulnerability Database (NVD), NIST,
+and the CISA Known Exploited Vulnerabilities catalog, US government works in the
+public domain. FirmProof snapshots and scores are licensed under CC BY 4.0
+(LICENSE-DATA); the code is licensed under the Apache License 2.0 (LICENSE).

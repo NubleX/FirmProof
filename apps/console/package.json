@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "description": "iot.idarti.com console: IoT discovery, device rankings and vulnerability disclosure (FirmProof, Secure IoT Ledger)",
+  "license": "Apache-2.0",
+  "author": "ID ArtCraft (https://idarti.com)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

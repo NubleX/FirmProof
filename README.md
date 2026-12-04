@@ -1,1 +1,73 @@
-Visit https://www.idarti.com
+# FirmProof
+
+**A public, verifiable security ledger of connected devices.** By [ID ArtCraft](https://idarti.com) (Prague, EU).
+Live at **[iot.idarti.com](https://iot.idarti.com)**.
+
+FirmProof scores router and IP camera models from public vulnerability data with a published, versioned formula.
+Every snapshot is committed with a SHA-256 hash of its inputs and a Merkle root of its scores, so anyone can download
+the data and recompute every score byte for byte.
+
+## What the score is, and is not
+
+- **It measures exposure from known vulnerabilities**: how many CVEs NVD lists for a model, how severe, how recent,
+  and whether CISA lists them as actively exploited.
+- **It is not a certification.** A device with few known CVEs scores high even if nobody has examined it yet.
+- Not yet scored, because no public source covers them: patch responsiveness, update cadence, certifications, vendor
+  reputation. They are never guessed.
+
+## Formula v0.1
+
+| Step | Rule |
+|---|---|
+| Weight per CVE | Low 1, Medium 3, High 7, Critical 12 (CVSS base severity: v3.1, else v4.0, v3.0, v2) |
+| Actively exploited | x2 when the CVE is on the CISA Known Exploited Vulnerabilities catalog |
+| Age | full weight for 90 days, 0.5 at one year, 0.2 from three years |
+| Score | `round(100 * e^(-penalty / 40))`, 0-100 |
+| Grade | A >= 85, B >= 70, C >= 55, D >= 40, E >= 25, F below |
+
+A device is an NVD CPE product (`cpe:2.3:o:<vendor>:<model>_firmware` or `cpe:2.3:h:<vendor>:<model>`). A CVE counts
+for a model only where NVD lists that model as vulnerable; there is no keyword matching.
+
+## Verify a published snapshot
+
+```sh
+cd services/cve-oracle
+bun install
+bun src/verify.ts https://iot.idarti.com/data/snapshot.json https://iot.idarti.com/data/scores.json
+# OK formula / OK input hash / OK merkle root / OK scores
+```
+
+## Build a snapshot yourself
+
+```sh
+cd services/cve-oracle
+bun install
+bun src/build.ts                 # all vendors; NVD_API_KEY=... makes it about 10x faster
+bun src/build.ts --vendors tp-link,netgear
+```
+
+## Repository
+
+| Path | What it is |
+|---|---|
+| `packages/scoring` | The scoring engine: formula, canonical JSON, hashes, Merkle tree and proofs. Pure TypeScript, Web Crypto only |
+| `services/cve-oracle` | Pulls NVD (by CPE) and CISA KEV, builds and verifies snapshots |
+| `apps/console` | The iot.idarti.com console (React, Cloudflare) |
+| `services/iot-security` | Earlier Worker (disclosure form, local scan helpers); being folded into the above |
+| `docs/specs`, `docs/plans` | Design spec (multichain, audits, bounties) and the phase plans |
+| `chains/appchain` | Substrate scaffold for the later parachain (phase 4) |
+
+Roadmap: daily snapshots, Merkle roots anchored on Base and Solana, signed audit attestations, bug bounties with commit
+and reveal, then an own parachain. See `docs/specs/2026-11-15-firmproof-multichain-design.md`.
+
+## Licences
+
+- **Code**: [Apache License 2.0](LICENSE).
+- **Data and scores** (snapshots, scores, console data): [CC BY 4.0](LICENSE-DATA). Attribute as
+  "FirmProof by ID ArtCraft, iot.idarti.com".
+- Source data: NVD and the CISA KEV catalog are US government works in the public domain.
+
+## Contact
+
+Security reports and score corrections: see [SECURITY.md](SECURITY.md). Everything else:
+[idarti.com/contact](https://idarti.com/contact).
