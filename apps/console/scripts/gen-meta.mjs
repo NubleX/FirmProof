@@ -38,7 +38,7 @@ The score measures exposure from known vulnerabilities only. A high score with f
 - Age decay: full weight for 90 days, 0.5 at one year, 0.2 from three years.
 - Score = round(100 x e^(-penalty / 40)); grade A >= 85, B >= 70, C >= 55, D >= 40, E >= 25, F below.
 - Not scored yet (no source): patch responsiveness, update cadence, certifications, vendor reputation. Never guessed.
-- Verify: download snapshot.json and scores.json and run the open scoring engine (https://github.com/NubleX/FirmProof, `bun src/verify.ts` in services/cve-oracle); the input hash, Merkle root and every score must match.
+- Verify: download snapshot.json and scores.json and run the open scoring engine (https://github.com/NubleX/FirmProof, "bun src/verify.ts" in services/cve-oracle); the input hash, Merkle root and every score must match.
 - Code: Apache-2.0. Data and scores: CC BY 4.0.
 
 ## Lowest scores in this snapshot
