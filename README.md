@@ -3,7 +3,7 @@
 **A public, verifiable security ledger of connected devices.** By [ID ArtCraft](https://idarti.com) (Prague, EU).
 Live at **[iot.idarti.com](https://iot.idarti.com)**.
 
-FirmProof scores router and IP camera models from public vulnerability data with a published, versioned formula.
+FirmProof scores connected device models (routers, cameras, recorders, switches and more) from public vulnerability data with a published, versioned formula.
 Every snapshot is committed with a SHA-256 hash of its inputs and a Merkle root of its scores, so anyone can download
 the data and recompute every score byte for byte.
 
@@ -12,6 +12,10 @@ the data and recompute every score byte for byte.
 - **It measures exposure from known vulnerabilities**: how many CVEs NVD lists for a model, how severe, how recent,
   and whether CISA lists them as actively exploited.
 - **It is not a certification.** A device with few known CVEs scores high even if nobody has examined it yet.
+- **Known limit:** vendors that disclose openly publish more CVEs and score lower than vendors that stay quiet.
+  Patch responsiveness, once a source exists, is meant to correct this.
+- Categories come per model from each vendor's naming (`services/cve-oracle/src/classify.ts`); PC hardware, phones and
+  desktop software are left out.
 - Not yet scored, because no public source covers them: patch responsiveness, update cadence, certifications, vendor
   reputation. They are never guessed.
 
@@ -27,6 +31,11 @@ the data and recompute every score byte for byte.
 
 A device is an NVD CPE product (`cpe:2.3:o:<vendor>:<model>_firmware` or `cpe:2.3:h:<vendor>:<model>`). A CVE counts
 for a model only where NVD lists that model as vulnerable; there is no keyword matching.
+
+## For AI agents
+
+MCP server at `https://iot.idarti.com/mcp` (Streamable HTTP, JSON responses, read-only, no key). Tools: `device_search`,
+`device_score`, `vendor_summary`, `exploited_devices`, `cve_devices`, `firmproof_about`. Source: `apps/console/worker/`.
 
 ## Verify a published snapshot
 

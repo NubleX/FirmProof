@@ -34,6 +34,11 @@ jobs:
       - name: Install
         working-directory: apps/console
         run: npm ci
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.3.14 }
+      - name: MCP server tests
+        working-directory: apps/console
+        run: bun test worker
       - name: Type check
         working-directory: apps/console
         run: npx tsc --noEmit -p .

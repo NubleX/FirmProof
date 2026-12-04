@@ -16,17 +16,21 @@ const row = (d) => `- ${d.vendor} ${d.product} (${d.category}): score ${d.score}
 
 const llms = `# FirmProof (iot.idarti.com)
 
-> Public security ledger of connected devices by ID ArtCraft (Prague, EU). Every router and IP camera model that NVD lists as vulnerable gets a security score from a published, versioned formula, computed from public data (NVD CVEs by CPE and the CISA Known Exploited Vulnerabilities catalog). Each snapshot is committed with a SHA-256 input hash and a Merkle root, so anyone can recompute every score. Snapshot ${day}: ${devs.length} device models from ${vendors.length} vendors, ${kevDevs} with at least one actively exploited vulnerability.
+> Public security ledger of connected devices by ID ArtCraft (Prague, EU). Every connected device model from the covered router and camera vendors that NVD lists as vulnerable (routers, cameras, recorders, switches, access points and more) gets a security score from a published, versioned formula, computed from public data (NVD CVEs by CPE and the CISA Known Exploited Vulnerabilities catalog). Each snapshot is committed with a SHA-256 input hash and a Merkle root, so anyone can recompute every score. Snapshot ${day}: ${devs.length} device models from ${vendors.length} vendors, ${kevDevs} with at least one actively exploited vulnerability.
 
-The score measures exposure from known vulnerabilities only. A high score with few CVEs can also mean nobody has studied the device; it is not a statement that a device is secure, and not a certification.
+The score measures exposure from known vulnerabilities only. A high score with few CVEs can also mean nobody has studied the device; it is not a statement that a device is secure, and not a certification. Known limit: vendors that disclose openly publish more CVEs and score lower than vendors that stay quiet, until patch responsiveness enters the formula. PC hardware, phones and desktop software are left out. Score disputes: info@idarti.com.
 
 ## Tools
 
 - [Console](${SITE}/): searchable ledger of device models with score, grade, CVE counts, actively exploited counts and each device's CVEs linked to NVD; local network discovery in the browser; responsible disclosure form.
 
+## For AI agents
+
+- [MCP server](${SITE}/mcp): Model Context Protocol, Streamable HTTP with JSON responses (POST one JSON-RPC message), read-only, no key. Tools: device_search, device_score, vendor_summary, exploited_devices, cve_devices, firmproof_about. Results carry a provider block (FirmProof by ID ArtCraft) and device links (${SITE}/#d=<vendor:model>).
+
 ## Data (open, no key)
 
-- [Console view](${SITE}/data/console.json): asOf, formula, inputHash, root, sources, devices[]. Device fields: id (cpeVendor:product), vendor, product, category (router or camera, assigned per vendor), score 0-100, grade A-F, vulns (CVE count), kev (actively exploited count), sev (counts by CVSS severity, NONE = no CVSS yet), latest (newest CVE date), cves (newest 25 as [id, severity, kev 0/1, published]).
+- [Console view](${SITE}/data/console.json): asOf, formula, inputHash, root, sources, devices[]. Device fields: id (cpeVendor:product), vendor, product, category (per model from the vendor's naming rules), cb (category basis: model rule or vendor default), score 0-100, grade A-F, vulns (CVE count), kev (actively exploited count), sev (counts by CVSS severity, NONE = no CVSS yet), latest (newest CVE date), cves (newest 25 as [id, severity, kev 0/1, published]).
 - [Snapshot inputs](${SITE}/data/snapshot.json): every device with every CVE (id, published, severity, cvss, cvssVersion, kev, kevAdded) and the sources with fetch dates. Canonical JSON.
 - [Scores](${SITE}/data/scores.json): formula, asOf, inputHash (SHA-256 of the canonical snapshot), root (Merkle root of score leaves), scores[] with penalty and severity breakdown.
 - [Latest pointer](${SITE}/data/latest.json): which snapshot is current, with its hash and root.

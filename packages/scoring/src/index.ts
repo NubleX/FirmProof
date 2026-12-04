@@ -25,6 +25,7 @@ export interface DeviceInput {
   vendor: string;
   product: string;
   category: string;      // router | camera | ...
+  categoryBasis?: string; // "model rule" | "vendor default" (services/cve-oracle/src/classify.ts)
   vulns: VulnInput[];
 }
 

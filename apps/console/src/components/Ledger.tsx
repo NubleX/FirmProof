@@ -6,6 +6,7 @@ interface LedgerDevice {
   vendor: string;
   product: string;
   category: string;
+  cb?: string;
   score: number;
   grade: string;
   vulns: number;
@@ -38,6 +39,15 @@ export function Ledger() {
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<string | null>(null);
 
+  // Deep link from MCP results and other sites: iot.idarti.com/#d=<vendor:model>
+  useEffect(() => {
+    const m = /^#d=(.+)$/.exec(window.location.hash);
+    if (!m?.[1]) return;
+    const id = decodeURIComponent(m[1]);
+    setQ(id.split(':').slice(1).join(':').replace(/_/g, ' '));
+    setOpen(id);
+  }, []);
+
   useEffect(() => {
     fetch('/data/console.json')
       .then((r) => (r.ok ? (r.json() as Promise<LedgerData>) : Promise.reject(new Error(String(r.status)))))
@@ -63,20 +73,24 @@ export function Ledger() {
   if (!data) return <p className="text-gray-400">Loading the ledger snapshot...</p>;
 
   const kevDevices = data.devices.filter((d) => d.kev > 0).length;
+  const catCount = new Map<string, number>();
+  for (const d of data.devices) catCount.set(d.category, (catCount.get(d.category) ?? 0) + 1);
+  const categories = [...catCount].sort((x, y) => y[1] - x[1]);
 
   return (
     <div>
       <div className="mb-4 mt-12">
         <h3 className="mb-2 text-2xl font-bold text-white">Device security ledger</h3>
         <p className="text-sm text-gray-400">
-          {data.devices.length.toLocaleString('en')} router and camera models from NVD, scored with the published FirmProof formula
+          {data.devices.length.toLocaleString('en')} connected device models (routers, cameras, recorders, switches and more) from NVD, scored with the published FirmProof formula
           v{data.formula}. {kevDevices.toLocaleString('en')} have at least one actively exploited vulnerability (CISA KEV). Snapshot of{' '}
           {data.asOf.slice(0, 10)}.
         </p>
         <p className="mt-1 text-sm text-gray-400">
           The score measures exposure from <b>known</b> vulnerabilities. A high score with few CVEs can also mean nobody has studied the
-          device yet; it is not a statement that the device is secure. Category is assigned per vendor, so a vendor's NAS or switch can
-          appear among its routers.
+          device yet; it is not a statement that the device is secure. Vendors that disclose openly publish more CVEs and so score lower
+          than vendors that stay quiet, until patch speed enters the formula. Categories come from each vendor's model naming; models
+          marked "vendor default" were not matched by a rule.
         </p>
       </div>
 
@@ -91,9 +105,8 @@ export function Ledger() {
         />
         <select value={category} onChange={(e) => { setCategory(e.target.value); setShown(PAGE); }} aria-label="Category"
           className="rounded border border-gray-700 bg-black/40 px-2 py-2 text-white">
-          <option value="all">All</option>
-          <option value="router">Routers</option>
-          <option value="camera">Cameras</option>
+          <option value="all">All categories</option>
+          {categories.map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}
         </select>
         <select value={order} onChange={(e) => setOrder(e.target.value as typeof order)} aria-label="Order"
           className="rounded border border-gray-700 bg-black/40 px-2 py-2 text-white">
@@ -141,7 +154,7 @@ function DeviceRow({ d, open, onToggle }: { d: LedgerDevice; open: boolean; onTo
         <td className="px-3 py-2">
           <button type="button" className="text-left" aria-expanded={open}>
             <span className="font-semibold text-white">{d.vendor} {d.product}</span>
-            <span className="ml-2 text-xs text-gray-500">{d.category}</span>
+            <span className="ml-2 text-xs text-gray-500" title={d.cb ? `category: ${d.cb}` : undefined}>{d.category}{d.cb === 'vendor default' ? '*' : ''}</span>
           </button>
         </td>
         <td className={`px-3 py-2 text-center text-lg font-bold ${gradeColor(d.grade)}`}>{d.score}</td>
@@ -168,6 +181,12 @@ function DeviceRow({ d, open, onToggle }: { d: LedgerDevice; open: boolean; onTo
               ))}
             </ul>
             {d.vulns > d.cves.length && <p className="mt-2 text-gray-500">Newest {d.cves.length} of {d.vulns} shown.</p>}
+            <p className="mt-2">
+              <a href={`mailto:info@idarti.com?subject=${encodeURIComponent(`FirmProof score dispute: ${d.id}`)}&body=${encodeURIComponent(`Device: ${d.id}\nScore: ${d.score} (${d.grade})\n\nWhat is wrong, with evidence:\n`)}`}>
+                Dispute this score or mapping
+              </a>{' '}
+              <span className="text-gray-500">(info@idarti.com; corrections are fixed at the source and appear in the next snapshot)</span>
+            </p>
           </td>
         </tr>
       )}
@@ -185,6 +204,8 @@ function Method({ data }: { data: LedgerData }) {
         <li>Score = 100 x e^(-penalty / 40). Grade A from 85, B 70, C 55, D 40, E 25, F below.</li>
         <li>Devices are NVD CPE products: a CVE counts for a model only where NVD lists that model's firmware or hardware as vulnerable.</li>
         <li>A high score means few known, recent, exploited vulnerabilities. It does not certify a device: unexamined devices also score high.</li>
+        <li>Known limit: vendors that disclose openly publish more CVEs and score lower than vendors that stay quiet. Patch responsiveness, when a source exists, is meant to correct this.</li>
+        <li>Category per model from each vendor's naming rules; an asterisk marks a vendor default. PC hardware, phones and desktop software are left out.</li>
         <li>Not scored yet, for lack of a source: patch speed, update cadence, certifications, vendor reputation. They are never guessed.</li>
       </ul>
       <p className="text-gray-400">
