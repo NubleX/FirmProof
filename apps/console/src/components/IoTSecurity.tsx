@@ -1,6 +1,7 @@
 import { Icon } from '@iconify/react';
 import React, { useEffect, useState } from 'react';
 import { scanLocalNetwork, quickScan, type ScannedDevice, type ScanProgress } from '../utils/localNetworkScanner';
+import { Ledger } from './Ledger';
 
 interface IoTSecurityProps {
   className?: string;
@@ -38,40 +39,6 @@ export const IoTSecurity: React.FC<IoTSecurityProps> = ({ className = '' }) => {
   const [scanResult, setScanResult] = useState<DeviceReport | null>(null);
   const [scanProgress, setScanProgress] = useState<ScanProgress | null>(null);
   const [discoveredDevices, setDiscoveredDevices] = useState<ScannedDevice[]>([]);
-  const [deviceRankings, setDeviceRankings] = useState<any[]>([]);
-  const [loadingRankings, setLoadingRankings] = useState(true);
-  
-
-  // Fetch real IoT device rankings on component mount
-  useEffect(() => {
-    const fetchRankings = async () => {
-      try {
-        const response = await fetch('https://idarti.com/api/iot/rankings');
-        const data = await response.json();
-
-        if (data.rankings && data.rankings.length > 0) {
-          setDeviceRankings(data.rankings.map((device: any) => ({
-            ...device,
-            color: device.securityScore >= 80 ? 'text-green-400' :
-                   device.securityScore >= 60 ? 'text-yellow-400' :
-                   device.securityScore >= 40 ? 'text-orange-400' : 'text-red-400',
-            bgColor: device.securityScore >= 80 ? 'bg-green-900/20' :
-                     device.securityScore >= 60 ? 'bg-yellow-900/20' :
-                     device.securityScore >= 40 ? 'bg-orange-900/20' : 'bg-red-900/20',
-            borderColor: device.securityScore >= 80 ? 'border-green-500' :
-                         device.securityScore >= 60 ? 'border-yellow-500' :
-                         device.securityScore >= 40 ? 'border-orange-500' : 'border-red-500'
-          })));
-        }
-      } catch (error) {
-        console.error('Failed to fetch rankings:', error);
-      } finally {
-        setLoadingRankings(false);
-      }
-    };
-
-    fetchRankings();
-  }, []);
 
   // Vulnerability disclosure form state
   const [formData, setFormData] = useState<VulnerabilityFormData>({
@@ -530,73 +497,7 @@ export const IoTSecurity: React.FC<IoTSecurityProps> = ({ className = '' }) => {
             </div>
 
 
-            <div className="mb-6 mt-12">
-              <h3 className="text-2xl font-bold text-white mb-2">IoT Device Security Rankings - Top 50 Worst Devices</h3>
-              <p className="text-gray-400 text-sm">
-                Ranked by security posture, vulnerability count, and update frequency (data from NVD/CVE database)
-              </p>
-            </div>
-
-            {loadingRankings ? (
-              <div className="flex items-center justify-center py-12">
-                <Icon icon="fluent:spinner-ios-20-regular" className="w-10 h-10 text-cyan-400 animate-spin" />
-                <span className="ml-3 text-white">Loading rankings...</span>
-              </div>
-            ) : (
-              <div className="bg-black/40 rounded-xl border border-gray-700 overflow-x-auto">
-                <div className="min-w-[640px] md:min-w-0">
-                {/* Table Header */}
-                <div className="grid grid-cols-12 gap-2 px-4 py-2 bg-gradient-to-r from-gray-800 to-gray-900 border-b border-gray-700 text-xs font-bold text-gray-400">
-                  <div className="col-span-1">#</div>
-                  <div className="col-span-4">Device</div>
-                  <div className="col-span-2 text-center">Score</div>
-                  <div className="col-span-2 text-center">Vulns</div>
-                  <div className="col-span-2 text-center">Last Update</div>
-                  <div className="col-span-1 text-center">Grade</div>
-                </div>
-
-                {/* Table Rows */}
-                <div className="max-h-[600px] overflow-y-auto">
-                  {deviceRankings.map((device) => (
-                    <div
-                      key={device.rank}
-                      className={`grid grid-cols-12 gap-2 px-4 py-3 border-b border-gray-800 hover:bg-gray-800/50 transition-colors text-sm ${device.bgColor}`}
-                    >
-                      <div className={`col-span-1 font-bold ${device.color}`}>
-                        #{device.rank}
-                      </div>
-                      <div className="col-span-4">
-                        <div className="text-white font-semibold truncate">{device.manufacturer} {device.device}</div>
-                        <div className="text-gray-500 text-xs truncate">{device.firmwareVersion || 'Unknown version'}</div>
-                      </div>
-                      <div className="col-span-2 text-center">
-                        <div className={`text-lg font-bold ${device.color}`}>{device.securityScore}</div>
-                      </div>
-                      <div className="col-span-2 text-center">
-                        <div className={`text-lg font-bold ${device.vulnerabilities > 10 ? 'text-red-400' : device.vulnerabilities > 5 ? 'text-orange-400' : 'text-green-400'}`}>
-                          {device.vulnerabilities}
-                        </div>
-                      </div>
-                      <div className="col-span-2 text-center text-gray-400 text-xs">
-                        {device.lastUpdate ? new Date(device.lastUpdate).toLocaleDateString() : 'N/A'}
-                      </div>
-                      <div className="col-span-1 text-center">
-                        <span className={`px-2 py-1 rounded text-xs font-bold ${device.color}`}>
-                          {device.grade}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                </div>
-
-                {deviceRankings.length === 0 && !loadingRankings && (
-                  <div className="px-4 py-12 text-center text-gray-400">
-                    No rankings data available. Database may need initialization.
-                  </div>
-                )}
-              </div>
-            )}
+            <Ledger />
           </div>
         )}
 

@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync-data": "mkdir -p public/data && cd ../../services/cve-oracle/data && cp console.json ../../../apps/console/public/data/ && cp \"$(node -p \"require('./latest.json').snapshot\")\" ../../../apps/console/public/data/snapshot.json && cp \"$(node -p \"require('./latest.json').scores\")\" ../../../apps/console/public/data/scores.json && cp latest.json ../../../apps/console/public/data/latest.json"
   },
   "dependencies": {
     "@fontsource/eb-garamond": "^5.2.7",
