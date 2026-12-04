@@ -1,0 +1,9 @@
+{
+  "name": "@firmproof/scoring",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FirmProof security score v0.1: pure, versioned, reproducible. ID ArtCraft.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "test": "bun test" }
+}

@@ -41,13 +41,5 @@ CREATE INDEX IF NOT EXISTS idx_iot_disclosures_id ON iot_disclosures(disclosure_
 CREATE INDEX IF NOT EXISTS idx_iot_disclosures_status ON iot_disclosures(status);
 CREATE INDEX IF NOT EXISTS idx_iot_disclosures_device ON iot_disclosures(manufacturer, model);
 
--- Insert sample data
-INSERT OR IGNORE INTO iot_devices (manufacturer, device_model, security_score, vulnerability_count, last_updated, firmware_version, grade)
-VALUES
-  ('Apple', 'HomePod', 95, 2, '2025-10-01', '18.0', 'A+'),
-  ('Google', 'Nest Hub Max', 92, 3, '2025-09-28', '2.56.1', 'A'),
-  ('Amazon', 'Echo Show 15', 88, 5, '2025-09-25', '7890123456', 'B+'),
-  ('Ring', 'Video Doorbell Pro', 82, 8, '2025-09-20', '1.20.5', 'B'),
-  ('TP-Link', 'Tapo C200', 75, 12, '2025-09-15', '1.3.3', 'C+'),
-  ('Wyze', 'Cam v3', 68, 15, '2025-08-30', '4.36.11.6732', 'C'),
-  ('Generic', 'IP Camera X100', 45, 28, '2024-12-01', 'unknown', 'F');
+-- No seed rows: every device and score comes from a computed FirmProof snapshot
+-- (services/cve-oracle, packages/scoring). Invented sample rows were removed on 2026-12-04.
