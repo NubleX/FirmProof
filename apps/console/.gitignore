@@ -5,3 +5,6 @@ dist/
 .env.*
 *.log
 public/data/
+public/llms.txt
+public/sitemap.xml
+public/robots.txt
