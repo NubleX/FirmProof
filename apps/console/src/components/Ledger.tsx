@@ -190,8 +190,8 @@ function Method({ data }: { data: LedgerData }) {
       <p className="text-gray-400">
         Snapshot {data.asOf}. Input hash <code className="break-all">{data.inputHash}</code>, Merkle root{' '}
         <code className="break-all">{data.root}</code>. Download the <a href="/data/snapshot.json">inputs</a> and{' '}
-        <a href="/data/scores.json">scores</a> and recompute them with the open scoring engine (<code>bun src/verify.ts</code> in
-        services/cve-oracle of the FirmProof repository). Sources:{' '}
+        <a href="/data/scores.json">scores</a> and recompute them with the open scoring engine (<code>bun src/verify.ts</code> in services/cve-oracle of the{' '}
+        <a href="https://github.com/NubleX/FirmProof" target="_blank" rel="noopener">FirmProof repository</a>, Apache-2.0; data CC BY 4.0). Sources:{' '}
         {data.sources.map((s, i) => (
           <span key={s.url}>{i ? ', ' : ''}<a href={s.url} target="_blank" rel="noopener">{s.name}</a></span>
         ))}
