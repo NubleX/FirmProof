@@ -49,6 +49,13 @@ export default {
 
     try {
       switch (path) {
+        case '/':
+          response = Response.json({
+            name: 'IoT security lab',
+            endpoints: ['/rankings', '/device', '/scan', '/disclosure', '/traffic', '/ledger', '/update', '/health'],
+            ledger: 'https://iot.idarti.com/'
+          }, { headers: corsHeaders });
+          break;
         case '/rankings':
           response = await handleRankings(request, env, corsHeaders);
           break;

@@ -4,7 +4,10 @@ account_id = "5820e1c478022a310f249840147d4e03"
 compatibility_date = "2025-10-08"
 workers_dev = false
 
-routes = [{ pattern = "idarti.com/api/iot/*", zone_name = "idarti.com" }]
+routes = [
+  { pattern = "iot.idarti.com/api/iot/*", zone_name = "idarti.com" },
+  { pattern = "idarti.com/api/iot/*", zone_name = "idarti.com" }
+]
 
 [vars]
 ENVIRONMENT = "production"
