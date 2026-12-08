@@ -70,6 +70,7 @@ ${data.sources.map((s) => `- ${s.name}: ${s.url} (fetched ${s.fetched.slice(0, 1
 - [Web3](https://web3.idarti.com/): AURA, Solana and wallet tools; index https://web3.idarti.com/llms.txt
 - [Shield SIEM](https://siem.idarti.com/): browser traffic monitor and extensions; index https://siem.idarti.com/llms.txt
 - [Studio](https://studio.idarti.com/): Monogram Studio, free SVG monogram generator; index https://studio.idarti.com/llms.txt
+- [Atlas](https://atlas.idarti.com/): map of Czech politics and business from public sources, a demo behind a login; index https://atlas.idarti.com/llms.txt
 - [Services](https://idarti.com/services) and [contact](https://idarti.com/contact). Security contact: https://idarti.com/.well-known/security.txt
 `;
 writeFileSync('public/llms.txt', llms);
