@@ -206,7 +206,7 @@ export const callTool = async (name: string, args: Record<string, unknown>, data
         verify: { inputs: `${SITE}/data/snapshot.json`, scores: `${SITE}/data/scores.json`, command: "bun src/verify.ts <snapshot> <scores> (services/cve-oracle in the repository)", repository: PROVIDER.source },
         sources: c.sources,
         limits: ["Measures exposure from known vulnerabilities, not security.", "Few CVEs can mean a model is little studied.", "Vendors that disclose openly publish more CVEs.", "Patch responsiveness, update cadence, certifications and vendor reputation are not scored yet."],
-        links: { console: SITE, idArtCraft: PROVIDER.operator, services: PROVIDER.services, contact: PROVIDER.contact, related: ["https://kyber.idarti.com/mcp", "https://beacon.idarti.com/mcp"] },
+        links: { console: SITE, idArtCraft: PROVIDER.operator, services: PROVIDER.services, contact: PROVIDER.contact, related: ["https://kyber.idarti.com/mcp", "https://beacon.idarti.com/mcp", "https://studio.idarti.com/mcp"] },
       });
     }
     default:
