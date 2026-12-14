@@ -22,7 +22,7 @@ The score measures exposure from known vulnerabilities only. A high score with f
 
 ## Tools
 
-- [Console](${SITE}/): searchable ledger of device models with score, grade, CVE counts, actively exploited counts and each device's CVEs linked to NVD; local network discovery in the browser; responsible disclosure form.
+- [Console](${SITE}/): searchable ledger of device models with score, grade, CVE counts, actively exploited counts and each device's CVEs linked to NVD; responsible disclosure form.
 
 ## For AI agents
 
