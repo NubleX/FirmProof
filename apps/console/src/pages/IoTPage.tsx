@@ -2,7 +2,7 @@ import { IoTSecurity } from '../components/IoTSecurity';
 
 const TITLE = 'IoT Security Console | FirmProof - iot.idarti.com';
 const DESCRIPTION =
-  'Find devices on your local network, check IoT device security rankings and report vulnerabilities responsibly. Part of FirmProof, the Secure IoT Ledger by ID ArtCraft.';
+  'Check IoT device security rankings and report vulnerabilities responsibly. Part of FirmProof, the Secure IoT Ledger by ID ArtCraft.';
 
 export function IoTPage() {
   return (
@@ -21,7 +21,7 @@ export function IoTPage() {
           Security stack
         </h1>
         <p className="m-0 mt-1" style={{ color: 'var(--fg-2)' }}>
-          IoT discovery, device rankings and responsible disclosure. The browser traffic monitor now lives at <a href="https://siem.idarti.com/">siem.idarti.com</a>.
+          Device rankings and responsible disclosure. The browser traffic monitor now lives at <a href="https://siem.idarti.com/">siem.idarti.com</a>.
         </p>
       </header>
 
