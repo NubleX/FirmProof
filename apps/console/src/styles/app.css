@@ -74,13 +74,16 @@ a { color: var(--gold-lit); }
 }
 .ld-brand {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
   color: var(--gold-lit);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
 }
+.ld-brand__mark { width: 34px; height: 34px; flex: none; border-radius: 6px; }
+.ld-brand__text { display: flex; flex-direction: column; }
 .ld-brand small {
   font-family: var(--mono);
   font-size: 0.65rem;

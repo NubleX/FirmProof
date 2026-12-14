@@ -5,8 +5,11 @@ export function App() {
     <>
       <header className="ld-header">
         <a className="ld-brand" href="/">
-          FirmProof
-          <small>Secure IoT Ledger - ID ArtCraft</small>
+          <img className="ld-brand__mark" src="/favicon.svg" width={34} height={34} alt="ID ArtCraft" />
+          <span className="ld-brand__text">
+            FirmProof
+            <small>Secure IoT Ledger - ID ArtCraft</small>
+          </span>
         </a>
         <nav className="flex gap-5 text-xs uppercase tracking-widest" style={{ fontFamily: 'var(--mono)' }} aria-label="Main">
           <a href="/" aria-current="page">
