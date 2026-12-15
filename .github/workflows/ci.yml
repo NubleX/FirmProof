@@ -23,6 +23,13 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun test
+      - name: Recompute every published snapshot
+        working-directory: services/cve-oracle
+        run: |
+          for snap in data/snapshot-*.json; do
+            day=${snap#data/snapshot-}
+            bun src/verify.ts "$snap" "data/scores-$day"
+          done
 
   console:
     name: Console type check and build
@@ -44,4 +51,4 @@ jobs:
         run: npx tsc --noEmit -p .
       - name: Build
         working-directory: apps/console
-        run: npx vite build  # code only; npm run build also needs the local data (scripts/check-data.mjs)
+        run: npm run build
