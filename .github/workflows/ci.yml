@@ -44,4 +44,4 @@ jobs:
         run: npx tsc --noEmit -p .
       - name: Build
         working-directory: apps/console
-        run: npm run build
+        run: npx vite build  # code only; npm run build also needs the local data (scripts/check-data.mjs)
