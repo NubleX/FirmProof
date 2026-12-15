@@ -76,7 +76,7 @@ export const TOOLS: readonly Tool[] = [
     name: "exploited_devices",
     title: "Devices with actively exploited vulnerabilities",
     description: "Models with the most CVEs on the CISA Known Exploited Vulnerabilities list, optionally for one category or vendor. Use for 'which routers are being attacked'.",
-    inputSchema: { type: "object", properties: { category: { type: "string" }, vendor: { type: "string" }, limit: { type: "integer", description: "1-50, default 15" } }, additionalProperties: false },
+    inputSchema: { type: "object", properties: { category: { type: "string", description: "Optional category filter: router, camera, recorder, switch, access point, extender, modem, nas, access control, voip, powerline, other" }, vendor: { type: "string", description: "Optional vendor filter, e.g. TP-Link, Hikvision" }, limit: { type: "integer", description: "1-50, default 15" } }, additionalProperties: false },
   },
   {
     name: "cve_devices",
