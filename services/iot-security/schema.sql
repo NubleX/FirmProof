@@ -43,3 +43,23 @@ CREATE INDEX IF NOT EXISTS idx_iot_disclosures_device ON iot_disclosures(manufac
 
 -- No seed rows: every device and score comes from a computed FirmProof snapshot
 -- (services/cve-oracle, packages/scoring). Invented sample rows were removed on 2026-12-04.
+
+-- Reports from security bots and researchers (src/reports.ts). A report never changes a score: the daily run checks
+-- it against NVD and CISA KEV, and the ledger snapshot (services/cve-oracle) scores what NVD confirms.
+CREATE TABLE IF NOT EXISTS iot_reports (
+  id TEXT PRIMARY KEY,
+  cve TEXT NOT NULL,
+  vendor TEXT NOT NULL,
+  product TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  reporter TEXT NOT NULL,
+  reporter_url TEXT,
+  note TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  kev INTEGER NOT NULL DEFAULT 0,
+  reason TEXT,
+  submitted_at TEXT NOT NULL,
+  checked_at TEXT,
+  UNIQUE(cve, vendor, product, reporter)
+);
+CREATE INDEX IF NOT EXISTS idx_iot_reports_status ON iot_reports(status, submitted_at);
