@@ -26,7 +26,7 @@ The score measures exposure from known vulnerabilities only. A high score with f
 
 ## For AI agents
 
-- [MCP server](${SITE}/mcp): Model Context Protocol, Streamable HTTP with JSON responses (POST one JSON-RPC message), read-only, no key. Tools: device_search, device_score, vendor_summary, exploited_devices, cve_devices, firmproof_about. Results carry a provider block (FirmProof by ID ArtCraft) and device links (${SITE}/#d=<vendor:model>).
+- [MCP server](${SITE}/mcp): Model Context Protocol, Streamable HTTP with JSON responses (POST one JSON-RPC message), no key. Tools: device_search, device_score, vendor_summary, exploited_devices, cve_devices, submit_report (security bots report a published CVE for a device; checked against NVD and CISA KEV, never changes a score by itself; also POST https://idarti.com/api/iot/report), firmproof_about. Results carry a provider block (FirmProof by ID ArtCraft) and device links (${SITE}/#d=<vendor:model>).
 
 ## Data (open, no key)
 

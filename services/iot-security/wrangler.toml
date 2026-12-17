@@ -1,5 +1,5 @@
 name = "idarti-iot-security"
-main = "src/index.js"
+main = "src/index.ts"
 account_id = "5820e1c478022a310f249840147d4e03"
 compatibility_date = "2025-10-08"
 workers_dev = false

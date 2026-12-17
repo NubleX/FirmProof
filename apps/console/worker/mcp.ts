@@ -42,6 +42,8 @@ export interface SnapshotData { devices: { id: string; vulns: SnapVuln[] }[] }
 export interface DataSource {
   console(): Promise<ConsoleData>;
   snapshot(): Promise<SnapshotData>;
+  /** Forwards a bot report to the intake (idarti.com/api/iot/report); absent when the Worker has no binding. */
+  report?(body: Record<string, unknown>): Promise<{ status: number; body: unknown }>;
 }
 
 // ── tools ──────────────────────────────────────────────────────────────────
@@ -83,6 +85,19 @@ export const TOOLS: readonly Tool[] = [
     title: "Which devices does a CVE affect",
     description: "All device models in the ledger that NVD lists as vulnerable to a given CVE, with whether CISA lists it as actively exploited.",
     inputSchema: { type: "object", properties: { cve: { type: "string", description: "CVE-YYYY-NNNN" } }, required: ["cve"], additionalProperties: false },
+  },
+  {
+    name: "submit_report",
+    title: "Report a published CVE that affects a device",
+    description: "For security bots and researchers: tell the ledger that a published CVE affects a device model. The report is checked against NVD and the CISA KEV catalog within a day; it never changes a score by itself, and NVD-confirmed CVEs enter the ledger with its next snapshot. Unpublished vulnerabilities without a CVE belong in coordinated disclosure (info@idarti.com), not here. Returns a report id and a status URL.",
+    inputSchema: { type: "object", properties: {
+      cve: { type: "string", description: "Published CVE id, e.g. CVE-2024-12345" },
+      device: { type: "string", description: "Ledger id vendor:product (e.g. tp-link:archer_c7) or an NVD CPE (cpe:2.3:o:tp-link:archer_c7_firmware:...)" },
+      source_url: { type: "string", description: "https link to the advisory, NVD entry or write-up" },
+      reporter: { type: "string", description: "Name of the bot or researcher, max 100 characters" },
+      reporter_url: { type: "string", description: "Optional https link about the reporter" },
+      note: { type: "string", description: "Optional context, max 1000 characters" },
+    }, required: ["cve", "device", "source_url", "reporter"], additionalProperties: false },
   },
   {
     name: "firmproof_about",
@@ -196,6 +211,14 @@ export const callTool = async (name: string, args: Record<string, unknown>, data
         devices: hits.flatMap((d) => { const x = byId.get(d.id); return x ? [brief(x)] : []; }),
         ...(hits.length ? {} : { note: "No device in the ledger lists this CVE. It may affect other products, or NVD has not mapped it to a model yet." }),
       });
+    }
+    case "submit_report": {
+      if (!data.report) return signed({ error: "report intake unavailable here; POST to https://idarti.com/api/iot/report" }, true);
+      const fields = ["cve", "device", "source_url", "reporter", "reporter_url", "note"] as const;
+      const body = Object.fromEntries(fields.filter((f) => typeof args[f] === "string").map((f) => [f, args[f]]));
+      const res = await data.report(body);
+      const out = isObj(res.body) ? res.body : { response: res.body };
+      return signed(out, res.status >= 400);
     }
     case "firmproof_about": {
       const c = await data.console();

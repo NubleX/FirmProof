@@ -5,7 +5,8 @@
 import { handleMcp, PROVIDER, SITE, TOOLS, type ConsoleData, type DataSource, type SnapshotData } from "./mcp";
 
 interface Assets { fetch(input: Request | string): Promise<Response> }
-interface Env { ASSETS: Assets }
+interface Service { fetch(input: Request): Promise<Response> }
+interface Env { ASSETS: Assets; IOT_SECURITY?: Service }
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -29,7 +30,17 @@ const dataSource = (env: Env, origin: string): DataSource => {
     cache.set(path, { at: Date.now(), value });
     return value;
   };
-  return { console: () => load<ConsoleData>("/data/console.json"), snapshot: () => load<SnapshotData>("/data/snapshot.json") };
+  const intake = env.IOT_SECURITY;
+  return {
+    console: () => load<ConsoleData>("/data/console.json"),
+    snapshot: () => load<SnapshotData>("/data/snapshot.json"),
+    ...(intake ? {
+      report: async (body: Record<string, unknown>) => {
+        const res = await intake.fetch(new Request("https://idarti.com/api/iot/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
+        return { status: res.status, body: await res.json().catch(() => null) };
+      },
+    } : {}),
+  };
 };
 
 export default {

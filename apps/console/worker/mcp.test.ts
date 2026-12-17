@@ -50,3 +50,23 @@ describe("FirmProof MCP", () => {
     expect((r.structuredContent.devices as { id: string }[]).map((d) => d.id)).toEqual(["hikvision:ds-2cd2142", "tp-link:archer_c7"]);
   });
 });
+
+describe("submit_report", () => {
+  const args = { cve: "CVE-2024-12345", device: "tp-link:archer_c7", source_url: "https://example.org/a", reporter: "bot", extra: "dropped" };
+  test("forwards only the known fields and relays the intake answer", async () => {
+    let sent: Record<string, unknown> = {};
+    const withIntake: DataSource = { ...data, report: async (b) => { sent = b; return { status: 201, body: { report: { id: "FPR-1", status: "pending" } } }; } };
+    const r = ((await handleMcp({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "submit_report", arguments: args } }, withIntake)) as { result: { structuredContent: Record<string, unknown>; isError: boolean } }).result;
+    expect(sent).toEqual({ cve: "CVE-2024-12345", device: "tp-link:archer_c7", source_url: "https://example.org/a", reporter: "bot" });
+    expect(r.isError).toBe(false);
+    expect(r.structuredContent.report).toEqual({ id: "FPR-1", status: "pending" });
+  });
+  test("an intake refusal is an error result, and no binding points to the HTTP intake", async () => {
+    const refusing: DataSource = { ...data, report: async () => ({ status: 400, body: { error: "cve must look like CVE-2024-12345" } }) };
+    const r = ((await handleMcp({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "submit_report", arguments: args } }, refusing)) as { result: { isError: boolean } }).result;
+    expect(r.isError).toBe(true);
+    const none = await call("submit_report", args);
+    expect(none.isError).toBe(true);
+    expect(String(none.structuredContent.error)).toContain("idarti.com/api/iot/report");
+  });
+});

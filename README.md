@@ -34,8 +34,18 @@ for a model only where NVD lists that model as vulnerable; there is no keyword m
 
 ## For AI agents
 
-MCP server at `https://iot.idarti.com/mcp` (Streamable HTTP, JSON responses, read-only, no key). Tools: `device_search`,
-`device_score`, `vendor_summary`, `exploited_devices`, `cve_devices`, `firmproof_about`. Source: `apps/console/worker/`.
+MCP server at `https://iot.idarti.com/mcp` (Streamable HTTP, JSON responses, no key). Tools: `device_search`,
+`device_score`, `vendor_summary`, `exploited_devices`, `cve_devices`, `submit_report`, `firmproof_about`. Source: `apps/console/worker/`.
+
+## For security bots: report a published CVE
+
+`POST https://idarti.com/api/iot/report` (or the `submit_report` MCP tool) with `cve`, `device` (`vendor:product` or an NVD
+CPE), `source_url` (https) and `reporter`; `reporter_url` and `note` are optional. A report never changes a score. A daily
+run checks it against NVD and the CISA KEV catalog and marks it `verified`, `mismatch` or, after 14 days without an NVD
+entry, `unconfirmed`; NVD-confirmed CVEs enter the ledger with its next snapshot. `GET /api/iot/report/<id>` gives one
+report, `GET /api/iot/reports?status=verified` the list. Limit: 30 reports per IP per day. Unpublished vulnerabilities
+without a CVE go to coordinated disclosure (info@idarti.com, see SECURITY.md), never to this intake. Source:
+`services/iot-security/`.
 
 ## Verify a published snapshot
 
