@@ -60,6 +60,6 @@ CREATE TABLE IF NOT EXISTS iot_reports (
   reason TEXT,
   submitted_at TEXT NOT NULL,
   checked_at TEXT,
-  UNIQUE(cve, vendor, product)
+  UNIQUE(cve, vendor, product, reporter)
 );
 CREATE INDEX IF NOT EXISTS idx_iot_reports_status ON iot_reports(status, submitted_at);

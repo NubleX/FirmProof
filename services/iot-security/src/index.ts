@@ -62,10 +62,20 @@ const isAdmin = (req: Request, env: Env): boolean => {
 };
 
 /** Counts one submission; false when the caller is over its daily limit. */
-const allow = async (env: Env, req: Request): Promise<boolean> => {
+/**
+ * Internet requests always carry cf-connecting-ip, set by Cloudflare. Service-binding calls (the iot MCP tool) carry
+ * none, so only they can name their caller in x-client-ip; anything else falls back to one shared service bucket.
+ */
+export const callerBucket = (req: Request): { bucket: string; limit: number } => {
   const ip = req.headers.get("cf-connecting-ip");
-  const bucket = ip ? `ip:${ip}` : "service"; // service-binding calls (the iot MCP tool) carry no client IP
-  const limit = ip ? PER_IP_PER_DAY : PER_SERVICE_PER_DAY;
+  if (ip) return { bucket: `ip:${ip}`, limit: PER_IP_PER_DAY };
+  const forwarded = req.headers.get("x-client-ip")?.trim();
+  if (forwarded && /^[0-9a-fA-F:.]{3,45}$/.test(forwarded)) return { bucket: `ip:${forwarded}`, limit: PER_IP_PER_DAY };
+  return { bucket: "service", limit: PER_SERVICE_PER_DAY };
+};
+
+const allow = async (env: Env, req: Request): Promise<boolean> => {
+  const { bucket, limit } = callerBucket(req);
   const key = `rl:${bucket}:${new Date().toISOString().slice(0, 10)}`;
   const n = Number((await env.IOT_DISCLOSURES.get(key)) ?? "0");
   if (n >= limit) return false;
@@ -90,9 +100,10 @@ export const submit = async (req: Request, env: Env): Promise<Response> => {
   const parsed = parseReport(body);
   if (!parsed.ok) return json({ error: parsed.error }, 400);
   const r = parsed.value;
-  const existing = await env.idarti_db.prepare("SELECT * FROM iot_reports WHERE cve = ? AND vendor = ? AND product = ?").bind(r.cve, r.vendor, r.product).first<Row>();
-  if (existing) return json({ duplicate: true, report: publicReport(fromRow(existing)) });
   if (!(await allow(env, req))) return json({ error: "daily report limit reached, try tomorrow" }, 429);
+  // One report per reporter for a CVE and device: a first reporter cannot claim the pair for everyone else.
+  const existing = await env.idarti_db.prepare("SELECT * FROM iot_reports WHERE cve = ? AND vendor = ? AND product = ? AND reporter = ?").bind(r.cve, r.vendor, r.product, r.reporter).first<Row>();
+  if (existing) return json({ duplicate: true, report: publicReport(fromRow(existing)) });
   const now = new Date();
   const id = newReportId(now, crypto.getRandomValues(new Uint8Array(6)));
   await env.idarti_db.prepare(

@@ -126,10 +126,10 @@ export const verdict = (r: Pick<Report, "cve" | "vendor" | "product" | "submitte
 export const newReportId = (now: Date, random: Uint8Array): string =>
   `FPR-${now.getUTCFullYear()}-${[...random].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
 
-/** Public shape of a report: no IP, nothing private. */
+/** Public shape of a report: no IP, no note. Verification covers the CVE and device only, never the reporter's links. */
 export const publicReport = (r: Report): Record<string, unknown> => ({
-  id: r.id, status: r.status, cve: r.cve, device: `${r.vendor}:${r.product}`, source_url: r.sourceUrl,
-  reporter: r.reporter, reporter_url: r.reporterUrl, note: r.note, kev: r.kev,
+  id: r.id, status: r.status, cve: r.cve, device: `${r.vendor}:${r.product}`,
+  reporter: r.reporter, reporter_links_unverified: { source_url: r.sourceUrl, reporter_url: r.reporterUrl }, kev: r.kev,
   submitted_at: r.submittedAt, checked_at: r.checkedAt, reason: r.reason,
   nvd: `https://nvd.nist.gov/vuln/detail/${r.cve}`, status_url: `https://idarti.com/api/iot/report/${r.id}`,
 });

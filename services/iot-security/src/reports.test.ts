@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import worker, { checkPending, type Env } from "./index";
+import worker, { callerBucket, checkPending, type Env } from "./index";
 import { deviceOf, parseReport, verdict, type NvdCve } from "./reports";
 
 const good = { cve: "cve-2024-12345", cpe: "cpe:2.3:o:tp-link:archer_c7_firmware:*:*:*:*:*:*:*:*", source_url: "https://example.org/advisory", reporter: "scanner-bot" };
@@ -57,7 +57,7 @@ const memoryEnv = (adminKey?: string): Env & { rows: Row[] } => {
   const stmt = (sql: string, args: unknown[] = []) => ({
     bind: (...v: unknown[]) => stmt(sql, v),
     first: async <T>() => {
-      if (sql.includes("WHERE cve = ?")) return (rows.find((r) => r.cve === args[0] && r.vendor === args[1] && r.product === args[2]) ?? null) as T | null;
+      if (sql.includes("WHERE cve = ?")) return (rows.find((r) => r.cve === args[0] && r.vendor === args[1] && r.product === args[2] && r.reporter === args[3]) ?? null) as T | null;
       if (sql.includes("WHERE id = ?")) return (rows.find((r) => r.id === args[0]) ?? null) as T | null;
       return null;
     },
@@ -131,5 +131,30 @@ describe("worker", () => {
       globalThis.fetch = original;
     }
     expect(env.rows[0]).toMatchObject({ status: "verified", kev: 1 });
+  });
+});
+
+describe("abuse limits", () => {
+  it("a second reporter files its own report; a public report shows no note and marks links unverified", async () => {
+    const env = memoryEnv();
+    await worker.fetch(post("/report", { ...good, note: "first" }), env);
+    const res = await worker.fetch(post("/report", { ...good, reporter: "other-bot" }), env);
+    expect(res.status).toBe(201);
+    expect(env.rows.length).toBe(2);
+    const { report } = (await res.json()) as { report: Record<string, unknown> };
+    expect(report.note).toBeUndefined();
+    expect(report.reporter_links_unverified).toEqual({ source_url: good.source_url, reporter_url: null });
+  });
+  it("trusts x-client-ip only on requests without cf-connecting-ip", () => {
+    const h = (headers: Record<string, string>) => callerBucket(new Request("https://idarti.com/api/iot/report", { headers }));
+    expect(h({ "cf-connecting-ip": "203.0.113.9", "x-client-ip": "198.51.100.1" }).bucket).toBe("ip:203.0.113.9");
+    expect(h({ "x-client-ip": "198.51.100.1" }).bucket).toBe("ip:198.51.100.1");
+    expect(h({ "x-client-ip": "not an ip; drop" }).bucket).toBe("service");
+    expect(h({}).bucket).toBe("service");
+  });
+  it("duplicate lookups count against the limit", async () => {
+    const env = memoryEnv();
+    for (let i = 0; i < 30; i++) await worker.fetch(post("/report", good), env);
+    expect((await worker.fetch(post("/report", good), env)).status).toBe(429);
   });
 });
