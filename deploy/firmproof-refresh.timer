@@ -1,0 +1,10 @@
+# Once a day at 03:20, after grim-hunter-update (03:00-03:10) and before grim-hunter-backup (04:00). Catches up after boot if the laptop was off (Persistent=true).
+[Unit]
+Description=FirmProof data refresh, daily
+
+[Timer]
+OnCalendar=*-*-* 03:20:00 Europe/Prague
+Persistent=true
+
+[Install]
+WantedBy=timers.target

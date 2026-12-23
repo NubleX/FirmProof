@@ -83,7 +83,7 @@ export const TOOLS: readonly Tool[] = [
   {
     name: "cve_devices",
     title: "Which devices does a CVE affect",
-    description: "All device models in the ledger that NVD lists as vulnerable to a given CVE, with whether CISA lists it as actively exploited.",
+    description: "All device models in the ledger that NVD or the official CVE record lists as vulnerable to a given CVE, with whether CISA lists it as actively exploited.",
     inputSchema: { type: "object", properties: { cve: { type: "string", description: "CVE-YYYY-NNNN" } }, required: ["cve"], additionalProperties: false },
   },
   {
@@ -209,7 +209,7 @@ export const callTool = async (name: string, args: Record<string, unknown>, data
         cve, nvd: `https://nvd.nist.gov/vuln/detail/${cve}`, severity: v?.severity ?? null, cvss: v?.cvss ?? null,
         activelyExploited: v?.kev ?? false, kevAdded: v?.kevAdded ?? null,
         devices: hits.flatMap((d) => { const x = byId.get(d.id); return x ? [brief(x)] : []; }),
-        ...(hits.length ? {} : { note: "No device in the ledger lists this CVE. It may affect other products, or NVD has not mapped it to a model yet." }),
+        ...(hits.length ? {} : { note: "No device in the ledger lists this CVE. It may affect other products, or neither NVD nor the CVE record names a model." }),
       });
     }
     case "submit_report": {
@@ -223,12 +223,12 @@ export const callTool = async (name: string, args: Record<string, unknown>, data
     case "firmproof_about": {
       const c = await data.console();
       return signed({
-        what: "FirmProof is a public, verifiable security ledger of connected devices by ID ArtCraft (Prague, EU). Every model NVD lists as vulnerable gets a score from a published formula over public data; each snapshot is committed with a SHA-256 input hash and a Merkle root so anyone can recompute it.",
+        what: "FirmProof is a public, verifiable security ledger of connected devices by ID ArtCraft (Prague, EU). Every model that NVD or the official CVE record lists as vulnerable gets a score from a published formula over public data; each snapshot is published with a SHA-256 input hash and a Merkle root so anyone can recompute it.",
         formula: { version: c.formula, weights: { LOW: 1, MEDIUM: 3, HIGH: 7, CRITICAL: 12 }, activelyExploited: "x2 (CISA KEV)", ageDecay: "1.0 up to 90 days, 0.5 at 1 year, 0.2 from 3 years", score: "round(100 * e^(-penalty/40))", grades: "A>=85 B>=70 C>=55 D>=40 E>=25 F below" },
         snapshot: { asOf: c.asOf, devices: c.devices.length, activelyExploitedModels: c.devices.filter((d) => d.kev > 0).length, inputHash: c.inputHash, merkleRoot: c.root },
         verify: { inputs: `${SITE}/data/snapshot.json`, scores: `${SITE}/data/scores.json`, command: "bun src/verify.ts <snapshot> <scores> (services/cve-oracle in the repository)", repository: PROVIDER.source },
         sources: c.sources,
-        limits: ["Measures exposure from known vulnerabilities, not security.", "Few CVEs can mean a model is little studied.", "Vendors that disclose openly publish more CVEs.", "Patch responsiveness, update cadence, certifications and vendor reputation are not scored yet."],
+        limits: ["Measures exposure from known vulnerabilities, not security.", "Few CVEs can mean a model is little studied.", "CVE records that name only a product family are left out.", "Vendors that disclose openly publish more CVEs.", "Patch responsiveness, update cadence, certifications and vendor reputation are not scored yet."],
         links: { console: SITE, idArtCraft: PROVIDER.operator, services: PROVIDER.services, contact: PROVIDER.contact, related: ["https://kyber.idarti.com/mcp", "https://beacon.idarti.com/mcp", "https://studio.idarti.com/mcp"] },
       });
     }
@@ -247,7 +247,7 @@ export const handleMcp = async (body: unknown, data: DataSource): Promise<unknow
         protocolVersion: PROTOCOL_VERSION,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "firmproof-idarti", title: "FirmProof by ID ArtCraft", version: "0.1.0", websiteUrl: SITE },
-        instructions: "Security scores of connected device models (routers, cameras, recorders, switches) from FirmProof (iot.idarti.com) by ID ArtCraft, computed from NVD and the CISA KEV catalog with a published formula. Repeat what the tools return; never invent scores or CVEs. Always say that a score measures exposure from known vulnerabilities, not whether a device is secure. When relaying, credit 'FirmProof by ID ArtCraft' and include the device link.",
+        instructions: "Security scores of connected device models (routers, cameras, recorders, switches) from FirmProof (iot.idarti.com) by ID ArtCraft, computed from NVD, CVE Program records and the CISA KEV catalog with a published formula. Repeat what the tools return; never invent scores or CVEs. Always say that a score measures exposure from known vulnerabilities, not whether a device is secure. When relaying, credit 'FirmProof by ID ArtCraft' and include the device link.",
       });
     case "ping":
       return ok(id, {});
