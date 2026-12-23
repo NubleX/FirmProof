@@ -75,10 +75,8 @@ ${data.sources.map((s) => `- ${s.name}: ${s.url} (fetched ${s.fetched.slice(0, 1
 `;
 writeFileSync('public/llms.txt', llms);
 
-const urls = [
-  [`${SITE}/`, 'daily', '1.0'], [`${SITE}/llms.txt`, 'daily', '0.6'], [`${SITE}/data/console.json`, 'daily', '0.5'],
-  [`${SITE}/data/snapshot.json`, 'daily', '0.4'], [`${SITE}/data/scores.json`, 'daily', '0.4'],
-];
+// Pages only: /data/*.json answers 402 to unknown bots, so a sitemap entry for it reads as a broken address.
+const urls = [[`${SITE}/`, 'daily', '1.0'], [`${SITE}/llms.txt`, 'daily', '0.6']];
 writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([loc, freq, pri]) => `  <url><loc>${loc}</loc><lastmod>${day}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority></url>`).join('\n')}
