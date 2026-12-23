@@ -1,0 +1,26 @@
+# Daily data refresh for iot.idarti.com (tools/refresh.sh). Started by firmproof-refresh.timer.
+#
+# Install:
+#   mkdir -p ~/.local/share/firmproof && cd ~/.local/share/firmproof && touch refresh-clone
+#   git clone https://github.com/NubleX/FirmProof.git repo
+#   cp repo/deploy/firmproof-refresh.{service,timer} ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now firmproof-refresh.timer
+# Run now:  systemctl --user start firmproof-refresh
+# Logs:     journalctl --user -u firmproof-refresh
+[Unit]
+Description=FirmProof - daily data refresh for iot.idarti.com
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/firmproof/repo
+Environment=PATH=%h/.bun/bin:/usr/local/bin:/usr/bin:/bin
+# optional: NVD_API_KEY=... makes the download about ten times faster
+EnvironmentFile=-%h/.config/idarti/firmproof.env
+ExecStart=%h/.local/share/firmproof/repo/tools/refresh.sh
+TimeoutStartSec=60min
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+PrivateTmp=yes

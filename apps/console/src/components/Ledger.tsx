@@ -82,7 +82,7 @@ export function Ledger() {
       <div className="mb-4 mt-12">
         <h3 className="mb-2 text-2xl font-bold text-white">Device security ledger</h3>
         <p className="text-sm text-gray-400">
-          {data.devices.length.toLocaleString('en')} connected device models (routers, cameras, recorders, switches and more) from NVD, scored with the published FirmProof formula
+          {data.devices.length.toLocaleString('en')} connected device models (routers, cameras, recorders, switches and more) from NVD and the CVE Program, scored with the published FirmProof formula
           v{data.formula}. {kevDevices.toLocaleString('en')} have at least one actively exploited vulnerability (CISA KEV). Snapshot of{' '}
           {data.asOf.slice(0, 10)}.
         </p>
@@ -202,7 +202,7 @@ function Method({ data }: { data: LedgerData }) {
         <li>Each CVE weighs Low 1, Medium 3, High 7, Critical 12 (CVSS base severity), doubled if CISA lists it as actively exploited.</li>
         <li>Older CVEs count less: full weight for 90 days, half at one year, a fifth after three years.</li>
         <li>Score = 100 x e^(-penalty / 40). Grade A from 85, B 70, C 55, D 40, E 25, F below.</li>
-        <li>Devices are NVD CPE products: a CVE counts for a model only where NVD lists that model's firmware or hardware as vulnerable.</li>
+        <li>A CVE counts for a model where NVD lists that model's firmware or hardware as vulnerable. Where NVD names no product, as for most new CVEs since 2026, the official CVE record decides. Records that name only a product family are left out, so some CVEs are still missing.</li>
         <li>A high score means few known, recent, exploited vulnerabilities. It does not certify a device: unexamined devices also score high.</li>
         <li>Known limit: vendors that disclose openly publish more CVEs and score lower than vendors that stay quiet. Patch responsiveness, when a source exists, is meant to correct this.</li>
         <li>Category per model from each vendor's naming rules; an asterisk marks a vendor default. PC hardware, phones and desktop software are left out.</li>

@@ -9,7 +9,7 @@ the data and recompute every score byte for byte.
 
 ## What the score is, and is not
 
-- **It measures exposure from known vulnerabilities**: how many CVEs NVD lists for a model, how severe, how recent,
+- **It measures exposure from known vulnerabilities**: how many published CVEs name a model, how severe, how recent,
   and whether CISA lists them as actively exploited.
 - **It is not a certification.** A device with few known CVEs scores high even if nobody has examined it yet.
 - **Known limit:** vendors that disclose openly publish more CVEs and score lower than vendors that stay quiet.
@@ -30,7 +30,10 @@ the data and recompute every score byte for byte.
 | Grade | A >= 85, B >= 70, C >= 55, D >= 40, E >= 25, F below |
 
 A device is an NVD CPE product (`cpe:2.3:o:<vendor>:<model>_firmware` or `cpe:2.3:h:<vendor>:<model>`). A CVE counts
-for a model only where NVD lists that model as vulnerable; there is no keyword matching.
+for a model where NVD lists that model as vulnerable. In 2026 NVD stopped naming products for most new CVEs; for those,
+the vendor and product fields of the CVE Program's own record decide (`services/cve-oracle/src/cna.ts`). Descriptions are
+never used to guess a model, and records that name only a family ("DS-76xx") or an app are left out, so some CVEs are
+still missing.
 
 ## For AI agents
 
@@ -65,18 +68,21 @@ bun src/build.ts                 # all vendors; NVD_API_KEY=... makes it about 1
 bun src/build.ts --vendors tp-link,netgear
 ```
 
+A result that lost a vendor or more than 3% of its devices or CVE records is refused and nothing is written.
+The live site is refreshed once a day by `tools/refresh.sh` (`deploy/firmproof-refresh.timer`); those snapshots are published on iot.idarti.com, not committed here.
+
 ## Repository
 
 | Path | What it is |
 |---|---|
 | `packages/scoring` | The scoring engine: formula, canonical JSON, hashes, Merkle tree and proofs. Pure TypeScript, Web Crypto only |
-| `services/cve-oracle` | Pulls NVD (by CPE) and CISA KEV, builds and verifies snapshots |
+| `services/cve-oracle` | Pulls NVD (by CPE), CVE Program records and CISA KEV, builds and verifies snapshots |
 | `apps/console` | The iot.idarti.com console (React, Cloudflare) |
 | `services/iot-security` | Earlier Worker (disclosure form, local scan helpers); being folded into the above |
 | `docs/specs`, `docs/plans` | Design spec (multichain, audits, bounties) and the phase plans |
 | `chains/appchain` | Substrate scaffold for the later parachain (phase 4) |
 
-Roadmap: daily snapshots, Merkle roots anchored on Base and Solana, signed audit attestations, bug bounties with commit
+Roadmap: Merkle roots anchored on Base and Solana, signed audit attestations, bug bounties with commit
 and reveal, then an own parachain. See `docs/specs/2026-11-15-firmproof-multichain-design.md`.
 
 ## Licences
@@ -84,7 +90,8 @@ and reveal, then an own parachain. See `docs/specs/2026-11-15-firmproof-multicha
 - **Code**: [Apache License 2.0](LICENSE).
 - **Data and scores** (snapshots, scores, console data): [CC BY 4.0](LICENSE-DATA). Attribute as
   "FirmProof by ID ArtCraft, iot.idarti.com".
-- Source data: NVD and the CISA KEV catalog are US government works in the public domain.
+- Source data: NVD and the CISA KEV catalog are US government works in the public domain. CVE records come from the
+  [CVE Program](https://www.cve.org/legal/termsofuse); CVE is a trademark of The MITRE Corporation.
 
 ## Contact
 

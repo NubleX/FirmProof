@@ -16,7 +16,7 @@ const row = (d) => `- ${d.vendor} ${d.product} (${d.category}): score ${d.score}
 
 const llms = `# FirmProof (iot.idarti.com)
 
-> Public security ledger of connected devices by ID ArtCraft (Prague, EU). Every connected device model from the covered router and camera vendors that NVD lists as vulnerable (routers, cameras, recorders, switches, access points and more) gets a security score from a published, versioned formula, computed from public data (NVD CVEs by CPE and the CISA Known Exploited Vulnerabilities catalog). Each snapshot is committed with a SHA-256 input hash and a Merkle root, so anyone can recompute every score. Snapshot ${day}: ${devs.length} device models from ${vendors.length} vendors, ${kevDevs} with at least one actively exploited vulnerability.
+> Public security ledger of connected devices by ID ArtCraft (Prague, EU). Every connected device model from the covered router and camera vendors that NVD or the official CVE record lists as vulnerable (routers, cameras, recorders, switches, access points and more) gets a security score from a published, versioned formula, computed from public data (NVD CVEs by CPE, CVE Program records where NVD names no product, and the CISA Known Exploited Vulnerabilities catalog). Each snapshot is published with a SHA-256 input hash and a Merkle root, so anyone can recompute every score. Snapshot ${day}: ${devs.length} device models from ${vendors.length} vendors, ${kevDevs} with at least one actively exploited vulnerability.
 
 The score measures exposure from known vulnerabilities only. A high score with few CVEs can also mean nobody has studied the device; it is not a statement that a device is secure, and not a certification. Known limit: vendors that disclose openly publish more CVEs and score lower than vendors that stay quiet, until patch responsiveness enters the formula. PC hardware, phones and desktop software are left out. Score disputes: info@idarti.com.
 
@@ -28,7 +28,7 @@ The score measures exposure from known vulnerabilities only. A high score with f
 
 - [MCP server](${SITE}/mcp): Model Context Protocol, Streamable HTTP with JSON responses (POST one JSON-RPC message), no key. Tools: device_search, device_score, vendor_summary, exploited_devices, cve_devices, submit_report (security bots report a published CVE for a device; checked against NVD and CISA KEV, never changes a score by itself; also POST https://idarti.com/api/iot/report), firmproof_about. Results carry a provider block (FirmProof by ID ArtCraft) and device links (${SITE}/#d=<vendor:model>).
 
-## Data (open, no key)
+## Data (free for people, search engines and assistants; data-collection bots pay per file with x402)
 
 - [Console view](${SITE}/data/console.json): asOf, formula, inputHash, root, sources, devices[]. Device fields: id (cpeVendor:product), vendor, product, category (per model from the vendor's naming rules), cb (category basis: model rule or vendor default), score 0-100, grade A-F, vulns (CVE count), kev (actively exploited count), sev (counts by CVSS severity, NONE = no CVSS yet), latest (newest CVE date), cves (newest 25 as [id, severity, kev 0/1, published]).
 - [Snapshot inputs](${SITE}/data/snapshot.json): every device with every CVE (id, published, severity, cvss, cvssVersion, kev, kevAdded) and the sources with fetch dates. Canonical JSON.
@@ -60,7 +60,7 @@ ${vendors.join(', ')}.
 ## Sources and licences
 
 ${data.sources.map((s) => `- ${s.name}: ${s.url} (fetched ${s.fetched.slice(0, 10)})`).join('\n')}
-- NVD and CISA KEV are US government works in the public domain. FirmProof scores: free to reuse with attribution "FirmProof by ID ArtCraft, iot.idarti.com".
+- NVD and CISA KEV are US government works in the public domain. CVE records: CVE Program; CVE is a trademark of The MITRE Corporation. FirmProof scores: free to reuse with attribution "FirmProof by ID ArtCraft, iot.idarti.com".
 
 ## Related ID ArtCraft sites
 
