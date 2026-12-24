@@ -27,8 +27,9 @@ The score measures exposure from known vulnerabilities only. A high score with f
 ## For AI agents
 
 - [MCP server](${SITE}/mcp): Model Context Protocol, Streamable HTTP with JSON responses (POST one JSON-RPC message), no key. Tools: device_search, device_score, vendor_summary, exploited_devices, cve_devices, submit_report (security bots report a published CVE for a device; checked against NVD and CISA KEV, never changes a score by itself; also POST https://idarti.com/api/iot/report), firmproof_about. Results carry a provider block (FirmProof by ID ArtCraft) and device links (${SITE}/#d=<vendor:model>).
+- Prices for agents: device_search, device_score, submit_report and firmproof_about are free. vendor_summary, cve_devices and exploited_devices are free 20 times a day each, then 0.10 USD per call, paid in USDC on Base or Solana (x402, no account). All prices: https://mcp.idarti.com/pricing.json
 
-## Data (free for people, search engines and assistants; data-collection bots pay per file with x402)
+## Data (free for people, search engines and assistants; data-collection bots pay 0.20 USD per file with x402, in USDC on Base or Solana)
 
 - [Console view](${SITE}/data/console.json): asOf, formula, inputHash, root, sources, devices[]. Device fields: id (cpeVendor:product), vendor, product, category (per model from the vendor's naming rules), cb (category basis: model rule or vendor default), score 0-100, grade A-F, vulns (CVE count), kev (actively exploited count), sev (counts by CVSS severity, NONE = no CVSS yet), latest (newest CVE date), cves (newest 25 as [id, severity, kev 0/1, published]).
 - [Snapshot inputs](${SITE}/data/snapshot.json): every device with every CVE (id, published, severity, cvss, cvssVersion, kev, kevAdded) and the sources with fetch dates. Canonical JSON.
