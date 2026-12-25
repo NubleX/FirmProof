@@ -35,6 +35,7 @@ The score measures exposure from known vulnerabilities only. A high score with f
 - [Snapshot inputs](${SITE}/data/snapshot.json): every device with every CVE (id, published, severity, cvss, cvssVersion, kev, kevAdded) and the sources with fetch dates. Canonical JSON.
 - [Scores](${SITE}/data/scores.json): formula, asOf, inputHash (SHA-256 of the canonical snapshot), root (Merkle root of score leaves), scores[] with penalty and severity breakdown.
 - [Latest pointer](${SITE}/data/latest.json): which snapshot is current, with its hash and root.
+- [Daily ledger](${SITE}/data/ledger/index.json): one line a day with the root, and since when it stands in Bitcoin. Each day has a file (/data/ledger/<day>.json) and an OpenTimestamps proof (the same name with .ots) that anyone can check with the public "ots verify" tool. It also carries the root of the Aurelia edition ledger, https://web3.idarti.com/art.
 
 ## Score formula v${data.formula}
 

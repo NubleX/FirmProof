@@ -29,6 +29,8 @@ main() {
   snapshot=$(bun -p 'require("./data/latest.json").snapshot')
   scores=$(bun -p 'require("./data/latest.json").scores')
   bun src/verify.ts "data/$snapshot" "data/$scores"
+  # the root goes into Bitcoin (src/stamp.ts); a silent calendar must not stop the refresh, the next day catches up
+  bun src/stamp.ts "$state/ledger" || echo "refresh: no stamp today" >&2
 
   cd "$root/apps/console"
   npm ci --no-audit --no-fund --silent
