@@ -29,8 +29,9 @@ main() {
   snapshot=$(bun -p 'require("./data/latest.json").snapshot')
   scores=$(bun -p 'require("./data/latest.json").scores')
   bun src/verify.ts "data/$snapshot" "data/$scores"
-  # the root goes into Bitcoin (src/stamp.ts); a silent calendar must not stop the refresh, the next day catches up
-  bun src/stamp.ts "$state/ledger" || echo "refresh: no stamp today" >&2
+  # the root goes into Bitcoin (src/stamp.ts). A silent calendar is no error there, the next day catches up. An error
+  # means that the history could not be read or written: it stays untouched, and the security data still goes out.
+  bun src/stamp.ts "$state/ledger" || echo "refresh: STAMP FAILED, look at $state/ledger/stamps.json" >&2
 
   cd "$root/apps/console"
   npm ci --no-audit --no-fund --silent
