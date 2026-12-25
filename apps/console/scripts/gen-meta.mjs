@@ -68,10 +68,10 @@ ${data.sources.map((s) => `- ${s.name}: ${s.url} (fetched ${s.fetched.slice(0, 1
 - [ID ArtCraft](https://idarti.com/): studio home, index https://idarti.com/llms.txt
 - [Kyber](https://kyber.idarti.com/): NIS2 and EU Cyber Resilience Act readiness checks; index https://kyber.idarti.com/llms.txt; MCP https://kyber.idarti.com/mcp
 - [BlueBeacon](https://beacon.idarti.com/): maritime sanctions and shadow fleet watch; index https://beacon.idarti.com/llms.txt; MCP https://beacon.idarti.com/mcp
-- [Web3](https://web3.idarti.com/): AURA, Solana and wallet tools; index https://web3.idarti.com/llms.txt
+- [Web3](https://web3.idarti.com/): AURA, address checks, USDC routes and wallet tools; index https://web3.idarti.com/llms.txt; MCP server https://web3.idarti.com/mcp
 - [Shield SIEM](https://siem.idarti.com/): browser traffic monitor and extensions; index https://siem.idarti.com/llms.txt
 - [Studio](https://studio.idarti.com/): free logo and image editor in the browser; index https://studio.idarti.com/llms.txt; MCP server https://studio.idarti.com/mcp
-- [Atlas](https://atlas.idarti.com/): map of Czech politics and business from public sources, a demo behind a login; index https://atlas.idarti.com/llms.txt
+- [Atlas](https://atlas.idarti.com/): map of Czech politics and business from public sources, open to everybody; index https://atlas.idarti.com/llms.txt; MCP server https://atlas.idarti.com/mcp
 - [Services](https://idarti.com/services) and [contact](https://idarti.com/contact). Security contact: https://idarti.com/.well-known/security.txt
 `;
 writeFileSync('public/llms.txt', llms);
