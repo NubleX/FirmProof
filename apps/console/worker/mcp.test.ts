@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import worker from "./index";
 import { handleMcp, searchDevices, type ConsoleData, type ConsoleDevice, type DataSource } from "./mcp";
 
 const dev = (o: Partial<ConsoleDevice>): ConsoleDevice => ({
@@ -68,5 +69,18 @@ describe("submit_report", () => {
     const none = await call("submit_report", args);
     expect(none.isError).toBe(true);
     expect(String(none.structuredContent.error)).toContain("idarti.com/api/iot/report");
+  });
+});
+
+describe("the MCP address", () => {
+  test("GET describes the server, but a client that wants a stream gets 405", async () => {
+    const get = (accept: string): Promise<Response> => worker.fetch(new Request("https://iot.idarti.com/mcp", { headers: { accept } }), { ASSETS: { fetch: async () => new Response("site") } });
+    expect(((await (await get("*/*")).json()) as { name: string }).name).toBe("FirmProof MCP server");
+    const res = await get("text/event-stream");
+    expect([res.status, res.headers.get("allow")]).toEqual([405, "POST, OPTIONS"]);
+  });
+  test("only submit_report says that it writes", async () => {
+    const r = (await handleMcp({ jsonrpc: "2.0", id: 1, method: "tools/list" }, data)) as { result: { tools: { name: string; annotations: { readOnlyHint: boolean } }[] } };
+    expect(r.result.tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name)).toEqual(["submit_report"]);
   });
 });
