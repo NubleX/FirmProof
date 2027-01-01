@@ -48,6 +48,10 @@ export default {
     const url = new URL(req.url);
     if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    // An MCP client asks here for a message stream; there is none, and after a 200 it would ask again every second.
+    if (req.method === "GET" && (req.headers.get("accept") ?? "").toLowerCase().includes("text/event-stream")) {
+      return new Response("method not allowed", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });
+    }
     if (req.method === "GET") {
       return json({ name: "FirmProof MCP server", by: "ID ArtCraft", transport: "Streamable HTTP, JSON responses: POST one JSON-RPC message to this URL",
         endpoint: `${SITE}/mcp`, tools: TOOLS.map((t) => ({ name: t.name, title: t.title })), provider: PROVIDER });

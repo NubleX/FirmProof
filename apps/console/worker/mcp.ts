@@ -107,6 +107,12 @@ export const TOOLS: readonly Tool[] = [
   },
 ];
 
+/** Every tool reads the published snapshot. Only submit_report sends something: a new report to the intake. */
+const annotationsOf = (name: string): Record<string, boolean> =>
+  name === "submit_report"
+    ? { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
+    : { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
+
 type RpcId = string | number | null | undefined;
 const ok = (id: RpcId, result: unknown): unknown => ({ jsonrpc: "2.0", id: id ?? null, result });
 const err = (id: RpcId, code: number, message: string): unknown => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
@@ -252,7 +258,7 @@ export const handleMcp = async (body: unknown, data: DataSource): Promise<unknow
     case "ping":
       return ok(id, {});
     case "tools/list":
-      return ok(id, { tools: TOOLS });
+      return ok(id, { tools: TOOLS.map((t) => ({ ...t, annotations: annotationsOf(t.name) })) });
     case "tools/call": {
       const p = isObj(body.params) ? body.params : {};
       const name = typeof p.name === "string" ? p.name : "";
